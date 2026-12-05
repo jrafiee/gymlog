@@ -905,6 +905,7 @@ function showExerciseGuide(exerciseId) {
             </div>
             ${imagesHtml}
             ${instructionsHtml}
+            ${typeof GymLogStrength !== "undefined" ? GymLogStrength.sectionHtml(exerciseId) : ""}
             <div class="exercise-guide-actions">
                 ${catalog[exerciseId] ? `<button type="button" class="secondary-btn exercise-guide-edit">${ico("edit")}ویرایش</button>` : ""}
                 <button type="button" class="primary-btn exercise-guide-done">بستن</button>

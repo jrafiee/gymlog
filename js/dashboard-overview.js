@@ -1178,6 +1178,126 @@
     };
 
     /* =========================
+       بخش: سطح عملکرد حرکات (پایه / خوب / هدف)
+       فقط حرکات دارای معیار در js/strength-benchmarks.js؛ معیارها تخمینی‌اند.
+       حرکت‌های بدون معیار اینجا نمی‌آیند (پیشرفتشان در نمودار روند دیده می‌شود).
+    ========================= */
+    const ST_UNIT = { reps: "تکرار", time: "ثانیه" };
+    const nfr = (n, d) => Number(n).toLocaleString("fa-IR", { maximumFractionDigits: d });
+    const ltrB = s => `<bdi dir="ltr">${s}</bdi>`;
+
+    function strengthIds(ctx) {
+        const SG = window.GymLogStrength;
+        const used = new Set();
+        Object.keys(ctx.programs || {}).forEach(mk => Object.keys(ctx.programs[mk].sessions || {}).forEach(k =>
+            (ctx.programs[mk].sessions[k].exercises || []).forEach(e => used.add(e.id))));
+        (ctx.workouts || []).forEach(w => (w.exercises || []).forEach(e => used.add(e.id)));
+        return Object.keys(SG.BENCHMARKS).filter(id => used.has(id));
+    }
+
+    function strengthRowHtml(ctx, id, bwObj) {
+        const SG = window.GymLogStrength;
+        const d = SG.describe(id, { workouts: ctx.workouts, bodyWeight: bwObj });
+        const ev = d.evaluation;
+        const isLoad = d.type === "relative_load";
+        const name = ctx.catalog[id] ? ctx.catalog[id].name : id;
+        const hasBw = !isLoad || !!d.bodyWeight;
+        const per = d.unit === "per_dumbbell" ? " (هر دمبل)" : "";
+        const u = isLoad ? "kg" : ST_UNIT[d.type];
+
+        const rangeTxt = lv => {
+            if (isLoad) {
+                const ratio = `${nfr(lv.range[0], 3)}–${nfr(lv.range[1], 3)} برابر`;
+                return hasBw ? `${ltrB(nfr(lv.abs[0], 1) + "–" + nfr(lv.abs[1], 1) + " kg")}<small>${ratio}</small>` : `<small>${ratio}</small>`;
+            }
+            return `${nfr(lv.range[0], 0)}–${nfr(lv.range[1], 0)} ${u}`;
+        };
+
+        /* نوار: عرض هر بخش به‌اندازه‌ی طول بازه‌اش؛ نشانگر روی مقدار فعلی */
+        const lo = d.levels[0].range[0], hi = d.levels[2].range[1];
+        const segs = d.levels.map(lv => {
+            const cur = ev.status === "ok" && ev.level && ev.level.key === lv.key;
+            return `<i class="dv-str-seg dv-str-${lv.key}${cur ? " is-current" : ""}" style="flex:${(lv.range[1] - lv.range[0]).toFixed(4)}"></i>`;
+        }).join("");
+        let marker = "";
+        let nowTxt = "";
+        let gapTxt = "";
+        let badge = `<span class="dv-str-badge">—</span>`;
+        if (ev.status === "ok") {
+            const v = isLoad ? ev.current.ratio : ev.current.value;
+            const pct = Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+            marker = `<b class="dv-str-mark" style="left:${pct.toFixed(1)}%" aria-hidden="true"></b>`;
+            badge = ev.level
+                ? `<span class="dv-str-badge dv-str-b-${ev.level.key}">${ev.level.label}${ev.aboveTarget ? " +" : ""}</span>`
+                : `<span class="dv-str-badge">زیر پایه</span>`;
+            nowTxt = isLoad
+                ? `فعلی: ${ltrB(nfr(ev.current.weight, 1) + " kg")}${per} × ${nfr(ev.current.reps, 0)} تکرار · ${hasBw ? `${ltrB(nfr(ev.current.ratio, 3))} برابر وزن بدن` : ""}`
+                : `فعلی: ${nfr(ev.current.value, 0)} ${u}${id === "dead_bug" ? " (هر طرف)" : ""}`;
+            if (ev.next) {
+                gapTxt = isLoad
+                    ? `تا سطح «${ev.next.label}»: حدود ${ltrB(nfr(ev.next.gap, 1) + " kg")} دیگر (${ltrB(nfr(ev.next.target, 1) + " kg")}${per})`
+                    : `تا سطح «${ev.next.label}»: ${nfr(ev.next.gap, 0)} ${u} دیگر`;
+            } else {
+                gapTxt = "به بالاترین سطح تعریف‌شده رسیده‌ای.";
+            }
+        } else if (ev.status === "no_bodyweight") {
+            nowTxt = "برای محاسبه‌ی kg و سطح، وزن بدن لازم است (صفحه‌ی «کاربران» ← ثبت اندازه‌گیری).";
+        } else if (ev.status === "no_valid") {
+            nowTxt = d.repRange
+                ? `ست معتبری در بازه‌ی ${nfr(d.repRange.min, 0)} تا ${nfr(d.repRange.max, 0)} تکرار ثبت نشده.`
+                : "ست معتبری ثبت نشده.";
+        } else {
+            nowTxt = "هنوز ثبتی برای این حرکت نیست.";
+        }
+
+        const items = d.levels.map(lv => {
+            const cur = ev.status === "ok" && ev.level && ev.level.key === lv.key;
+            return `<li class="dv-str-${lv.key}${cur ? " is-current" : ""}"><b>${lv.label}</b><span>${rangeTxt(lv)}</span></li>`;
+        }).join("");
+
+        return `
+        <article class="dv-str-row">
+            <div class="dv-str-head">
+                <button type="button" class="dv-str-name" data-str-ex="${esc(id)}">${esc(name)}</button>
+                ${badge}
+            </div>
+            <div class="dv-str-bar" dir="ltr" aria-hidden="true">${segs}${marker}</div>
+            <ul class="dv-str-ranges">${items}</ul>
+            <p class="dv-str-now">${nowTxt}</p>
+            ${gapTxt ? `<p class="dv-str-gap">${gapTxt}</p>` : ""}
+        </article>`;
+    }
+
+    const sectionStrength = {
+        render(ctx) {
+            const head = `
+                <header class="dv-card-head">
+                    <h3>سطح عملکرد حرکات (تخمینی)</h3>
+                    <p>محدوده‌ی سطح پایه، خوب و هدف برای حرکات دارای معیار، و فاصله‌ی تو تا سطح بعدی</p>
+                </header>`;
+            const note = `<p class="dv-note">این محدوده‌ها معیار تخمینی و انگیزشی‌اند، نه استاندارد رسمی. معیار حرکات دمبلی برای وزن هر دمبل و بر اساس ست‌های ۸ تا ۱۲ تکراری است و با تغییر وزن بدن خودکار به‌روز می‌شود. نوار روی هر مقدار فقط از ثبت‌های خودت ساخته می‌شود.</p>`;
+            if (!window.GymLogStrength) return "";
+            const ids = strengthIds(ctx);
+            if (!ids.length) {
+                return `<section class="dv-card">${head}<div class="dv-empty">هیچ‌کدام از حرکات برنامه‌ی تو معیار سطح‌بندی ندارد.</div></section>`;
+            }
+            const bw = window.GymLogStrength.getBodyWeight();
+            const bwLine = bw
+                ? `<p class="dv-str-bw">وزن بدن مبنا: <strong>${ltrB(nfr(bw.kg, 1) + " kg")}</strong></p>`
+                : `<p class="dv-str-bw dv-str-bw-miss">وزن بدن ثبت نشده؛ برای حرکات وزنی فقط ضریب نمایش داده می‌شود. وزنت را در صفحه‌ی «کاربران» ثبت کن.</p>`;
+            return `<section class="dv-card">${head}${bwLine}
+                <div class="dv-str-grid">${ids.map(id => strengthRowHtml(ctx, id, bw)).join("")}</div>${note}</section>`;
+        },
+        mount(slot) {
+            slot.querySelectorAll("[data-str-ex]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (typeof showExerciseGuide === "function") showExerciseGuide(btn.dataset.strEx);
+                });
+            });
+        }
+    };
+
+    /* =========================
        بخش ۵: آماده‌ی افزایش وزنه
     ========================= */
     const sectionReady = {
@@ -1288,6 +1408,7 @@
         status: sectionStatus,
         progression: sectionProgression,
         muscle: sectionMuscle,
+        strength: sectionStrength,
         ready: sectionReady,
         records: sectionRecords,
         cycle: sectionCycle
@@ -1301,6 +1422,7 @@
             slot("status"),
             slot("progression"),
             slot("muscle"),
+            slot("strength"),
             `<div class="dv-split">
                 ${slot("ready")}
                 ${slot("records")}
