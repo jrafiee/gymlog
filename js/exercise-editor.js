@@ -11,7 +11,7 @@
 (function () {
     "use strict";
 
-    const CATS = MUSCLE_GROUP_ORDER;
+    const CATS = CATEGORY_GROUP_ORDER;
     const MAX_VIDEO = 12 * 1024 * 1024;
     const MAX_RAW_IMAGE = 3 * 1024 * 1024;
     const ID_RE = /^[a-z][a-z0-9_]{2,40}$/;

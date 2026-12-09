@@ -20,7 +20,7 @@
     /* =========================
        ثابت‌ها
     ========================= */
-    const CAT_ORDER = MUSCLE_GROUP_ORDER;
+    const CAT_ORDER = CATEGORY_GROUP_ORDER;
 
     const UNIT_OPTS = [
         ["reps", "تکرار"],

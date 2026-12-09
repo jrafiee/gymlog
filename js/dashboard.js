@@ -803,7 +803,7 @@ function renderProgramsView() {
                     <div class="gl-program-card-head" ${isCur ? "" : 'data-prog-toggle role="button" tabindex="0" aria-expanded="false"'}>
                         <div>
                             <h3 class="gl-program-card-title">
-                                ${esc(month.title)} ${isCur ? '<span class="my-program-current-badge">برنامه جاری</span>' : '<span class="gl-prog-chev" aria-hidden="true">${glIcon("chevron", 18, "gl-in")}</span>'}
+                                ${esc(month.title)} ${isCur ? '<span class="my-program-current-badge">برنامه جاری</span>' : `<span class="gl-prog-chev" aria-hidden="true">${glIcon("chevron", 18, "gl-in")}</span>`}
                             </h3>
                             <span class="gl-muted-sm">${typeof getMonthDateRangeText === "function" ? getMonthDateRangeText(mKey) : ""}</span>
                         </div>
@@ -918,7 +918,7 @@ function renderBankView() {
         groups[cat].push({ key: k, ...item });
     });
 
-    const order = MUSCLE_GROUP_ORDER;
+    const order = CATEGORY_GROUP_ORDER;
     const categories = Object.keys(groups).sort((a, b) => {
         const ia = order.indexOf(a), ib = order.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;

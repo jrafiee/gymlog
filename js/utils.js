@@ -123,6 +123,10 @@ function videoMime(path) {
 /* ---------- دسته‌بندی گروه‌های عضلانی (منبع واحد) ---------- */
 const MUSCLE_GROUP_ORDER = ["سینه", "پشت", "سرشانه", "جلو بازو", "پشت بازو", "پا", "شکم"];
 
+/* همه‌ی دسته‌های بانک حرکات (گروه‌های عضلانی + دسته‌های ویژه).
+   نمودار عنکبوتی داشبورد فقط از MUSCLE_GROUP_ORDER استفاده می‌کند. */
+const CATEGORY_GROUP_ORDER = MUSCLE_GROUP_ORDER.concat(["حرکات عملکردی کوهنوردی", "قدرت پنجه و ساعد"]);
+
 const EXERCISE_CATEGORIES_MAP = {
     machine_chest_press: "سینه",
     incline_dumbbell_press: "سینه",
@@ -165,7 +169,16 @@ const EXERCISE_CATEGORIES_MAP = {
     cable_crunch: "شکم",
     side_plank: "شکم",
     plank: "شکم",
-    pallof_press: "شکم"
+    pallof_press: "شکم",
+
+    step_up: "حرکات عملکردی کوهنوردی",
+    step_down: "حرکات عملکردی کوهنوردی",
+    seated_calf_raise: "حرکات عملکردی کوهنوردی",
+    tibialis_raise: "حرکات عملکردی کوهنوردی",
+
+    assisted_dead_hang: "قدرت پنجه و ساعد",
+    farmers_carry: "قدرت پنجه و ساعد",
+    plate_pinch_hold: "قدرت پنجه و ساعد"
 };
 
 
