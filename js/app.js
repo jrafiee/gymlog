@@ -1814,6 +1814,24 @@ function handleBackupFileSelected(file) {
         }
 
         try {
+            // فایل برنامه (بدون تمرین) فقط به «کاربر فعال» اضافه می‌شود؛ وقتی چند کاربر هست اول مقصد را نشان می‌دهیم
+            const isProgramFile = !Array.isArray(data.workouts) &&
+                !!(data.programsRaw || data.programs || data.catalogAdditions || data.exercises);
+            if (isProgramFile) {
+                const users = getUsers();
+                if (users.length > 1) {
+                    const active = getUserById(getActiveUserId());
+                    const list = users.map(u =>
+                        `• ${getUserDisplayName(u)}: ${toFa(getUserProgramCount(u.id))} برنامه${u.id === active.id ? " (کاربر فعال)" : ""}`
+                    ).join("\n");
+                    const ok = await glConfirm(
+                        `این برنامه فقط برای کاربر فعال «${getUserDisplayName(active)}» اضافه می‌شود.\n\n${list}\n\n` +
+                        "اگر برنامه‌های قبلی‌ات زیر کاربر دیگری است، اول او را از نوار بالا انتخاب کن و بعد برنامه را اضافه کن.",
+                        { title: "برنامه برای کدام کاربر؟", ok: "اضافه کن", cancel: "انصراف" }
+                    );
+                    if (!ok) return;
+                }
+            }
             // پشتیبان کامل همه‌ی اطلاعات فعلی را جایگزین می‌کند؛ پس قبلش تأیید می‌گیریم
             if (Array.isArray(data.workouts) && hasBackableData() && !(await glConfirm(
                 "بازیابی پشتیبان، همه‌ی اطلاعات فعلی (همه‌ی کاربران، تمرین‌ها و برنامه‌ها) را با محتوای این فایل جایگزین می‌کند. ادامه می‌دهی؟\n\n" +
@@ -1823,7 +1841,7 @@ function handleBackupFileSelected(file) {
             const res = await restoreBackup(data);
             try {
                 sessionStorage.setItem("gymFlash", res.type === "program"
-                    ? "برنامه با موفقیت اضافه شد."
+                    ? `برنامه برای «${getUserDisplayName(getUserById(getActiveUserId()))}» با موفقیت اضافه شد.`
                     : "اطلاعات با موفقیت از فایل پشتیبان بازیابی شد.");
             } catch (e) { /* ignore */ }
             location.reload();

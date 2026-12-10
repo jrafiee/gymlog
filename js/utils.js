@@ -178,6 +178,7 @@ const EXERCISE_CATEGORIES_MAP = {
 
     assisted_dead_hang: "قدرت پنجه و ساعد",
     farmers_carry: "قدرت پنجه و ساعد",
+    farmers_hold: "قدرت پنجه و ساعد",
     plate_pinch_hold: "قدرت پنجه و ساعد"
 };
 
