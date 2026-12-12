@@ -1802,6 +1802,153 @@ if (programImportInput) {
     });
 }
 
+/* =========================
+اعتبارسنجی و پیش‌نمایش فایل برنامه
+========================= */
+function validateProgramPackage(pkg) {
+    const errors = [];
+    const warnings = [];
+    const raw = pkg && pkg.programsRaw;
+    const catalog = { ...getEffectiveCatalog(), ...((pkg && pkg.catalogAdditions) || {}) };
+    const missing = new Set();
+
+    if (!raw || typeof raw !== "object" || !Object.keys(raw).length) {
+        if (!pkg || !pkg.catalogAdditions || !Object.keys(pkg.catalogAdditions).length) {
+            errors.push("هیچ برنامه‌ای در فایل پیدا نشد (بخش programsRaw خالی یا ناموجود است).");
+        }
+        return { errors, warnings, missing: [] };
+    }
+
+    Object.keys(raw).forEach(key => {
+        const p = raw[key];
+        if (!p || typeof p !== "object" || !p.sessions || typeof p.sessions !== "object" || !Object.keys(p.sessions).length) {
+            errors.push(`برنامه‌ی «${key}» هیچ جلسه‌ای ندارد.`);
+            return;
+        }
+        Object.keys(p.sessions).forEach(sk => {
+            const sess = p.sessions[sk];
+            const exs = sess && Array.isArray(sess.exercises) ? sess.exercises : null;
+            if (!exs || !exs.length) {
+                errors.push(`جلسه‌ی ${toFa(sk)} از برنامه‌ی «${key}» حرکتی ندارد.`);
+                return;
+            }
+            exs.forEach((ex, i) => {
+                if (!ex || typeof ex.id !== "string" || !ex.id) {
+                    errors.push(`حرکت ${toFa(i + 1)} در جلسه‌ی ${toFa(sk)} شناسه‌ی (id) ندارد.`);
+                    return;
+                }
+                if (!catalog[ex.id]) missing.add(ex.id);
+                const sets = Number(ex.sets);
+                if (!(sets >= 1 && sets <= 12)) {
+                    errors.push(`تعداد ست «${ex.id}» در جلسه‌ی ${toFa(sk)} باید عددی بین ۱ تا ۱۲ باشد.`);
+                }
+                if (!ex.target || !String(ex.target).trim()) {
+                    warnings.push(`حرکت «${ex.id}» در جلسه‌ی ${toFa(sk)} هدف تکرار (target) ندارد.`);
+                }
+            });
+        });
+    });
+    return { errors: errors.slice(0, 8), warnings, missing: Array.from(missing) };
+}
+
+/* پیش‌نمایش برنامه؛ فقط با تأیید کاربر به برنامه‌های کاربر فعال اضافه می‌شود */
+async function previewAndImportProgram(data) {
+    const pkg = normalizeProgramPackage(data);
+    const uid = getActiveUserId();
+    const userName = getUserDisplayName(getUserById(uid));
+
+    const check = validateProgramPackage(pkg);
+    if (check.errors.length) {
+        await glAlert("• " + check.errors.join("\n• ") + "\n\nبرای دیدن ساختار درست، «دانلود فایل نمونه» را از صفحه‌ی «برنامه‌های تمرینی» بگیر.", "فایل برنامه معتبر نیست");
+        return false;
+    }
+
+    /* اگر کلید برنامه با برنامه‌ی موجود یکی بود، جایگزین نمی‌شود؛ برنامه‌ی جدید با کلید تازه اضافه می‌شود */
+    const incoming = pkg.programsRaw || {};
+    const used = new Set(Object.keys(getEffectiveProgramsRaw(uid)));
+    const num = k => parseInt(String(k).replace(/\D/g, ""), 10) || 0;
+    let max = 0;
+    used.forEach(k => { max = Math.max(max, num(k)); });
+    Object.keys(incoming).forEach(k => { max = Math.max(max, num(k)); });
+    const programsRaw = {};
+    const clash = Object.keys(incoming).filter(k => used.has(k));
+    Object.keys(incoming).forEach(k => { if (!used.has(k)) programsRaw[k] = incoming[k]; });
+    clash.forEach(k => { max += 1; programsRaw["month" + max] = incoming[k]; });
+
+    const catalogAdd = pkg.catalogAdditions || {};
+    const fullCatalog = { ...getEffectiveCatalog(), ...catalogAdd };
+    const preview = buildWorkoutPrograms(fullCatalog, programsRaw);
+    const keys = Object.keys(preview);
+
+    const warns = [];
+    if (keys.length) warns.push("برنامه‌ی جدید بعد از افزودن، «برنامه‌ی جاری» می‌شود. برنامه‌های قبلی و همه‌ی سوابق تمرین حفظ می‌مانند.");
+    if (clash.length) warns.push(`${toFa(clash.length)} برنامه با برنامه‌ی موجود هم‌شناسه بود؛ به‌صورت برنامه‌ی جداگانه اضافه می‌شود و برنامه‌ی قبلی تغییر نمی‌کند.`);
+    if (check.missing.length) warns.push("این حرکت‌ها در بانک حرکات نیستند و بدون نام و راهنما نمایش داده می‌شوند: " + check.missing.join("، "));
+    const replacing = Object.keys(catalogAdd).filter(id => getEffectiveCatalog()[id]);
+    const adding = Object.keys(catalogAdd).filter(id => !getEffectiveCatalog()[id]);
+    if (adding.length) warns.push(`${toFa(adding.length)} حرکت جدید هم به بانک حرکات اضافه می‌شود.`);
+    if (replacing.length) warns.push(`${toFa(replacing.length)} حرکت موجود در بانک حرکات با نسخه‌ی داخل فایل جایگزین می‌شود.`);
+    check.warnings.slice(0, 5).forEach(w => warns.push(w));
+
+    const cards = keys.map((k, i) => {
+        const p = preview[k];
+        const sKeys = Object.keys(p.sessions).sort((a, b) => Number(a) - Number(b));
+        const exCount = sKeys.reduce((n, sk) => n + p.sessions[sk].exercises.length, 0);
+        return `
+        <details class="gl-prev-prog" ${i === 0 ? "open" : ""}>
+            <summary><strong>${esc(p.title)}</strong><span>${toFa(sKeys.length)} جلسه · ${toFa(exCount)} حرکت</span></summary>
+            ${sKeys.map(sk => buildProgramSessionTableHtml(p.sessions[sk], sk)).join("")}
+        </details>`;
+    }).join("");
+
+    return new Promise(resolve => {
+        const ov = document.createElement("div");
+        ov.className = "dv-modal-overlay gl-dlg-overlay";
+        ov.innerHTML = `
+        <div class="dv-modal gl-prev">
+            <div class="dv-modal-head">
+                <div>
+                    <h3 id="glPrevT">پیش‌نمایش برنامه‌ی بارگذاری‌شده</h3>
+                    <p id="glPrevM">هنوز چیزی ذخیره نشده است. بعد از تأیید، به برنامه‌های «${esc(userName)}» اضافه می‌شود.</p>
+                </div>
+            </div>
+            ${warns.length ? `<ul class="gl-prev-warn">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+            <div class="gl-prev-list">${cards || '<div class="dv-empty">این فایل فقط حرکت جدید دارد و برنامه‌ای ندارد.</div>'}</div>
+            <div class="pb-actions gl-prev-actions">
+                <button type="button" class="primary-btn" id="glPrevOk">تأیید و افزودن به برنامه‌ها</button>
+                <button type="button" class="secondary-btn" id="glPrevCancel">انصراف</button>
+            </div>
+        </div>`;
+        let done = false;
+        const finish = v => { if (done) return; done = true; ov.remove(); resolve(v); };
+        const q = s => ov.querySelector(s);
+        q("#glPrevCancel").addEventListener("click", () => finish(false));
+        ov.addEventListener("click", e => { if (e.target === ov) finish(false); });
+        q("#glPrevOk").addEventListener("click", async () => {
+            const btn = q("#glPrevOk");
+            btn.disabled = true;
+            btn.textContent = "در حال افزودن…";
+            let ok = false;
+            try {
+                ok = await importProgramPackage({ programsRaw, catalogAdditions: catalogAdd }, uid);
+            } catch (err) {
+                console.error("خطا در افزودن برنامه:", err);
+            }
+            if (!ok) {
+                btn.disabled = false;
+                btn.textContent = "تأیید و افزودن به برنامه‌ها";
+                showToast("افزودن برنامه انجام نشد. دوباره تلاش کن.", "warning");
+                return;
+            }
+            try { sessionStorage.setItem("gymFlash", `برنامه برای «${userName}» با موفقیت اضافه شد.`); } catch (e) { /* ignore */ }
+            finish(true);
+            location.reload();
+        });
+        document.body.appendChild(ov);
+        glDialogAttach(ov, { dialog: q(".gl-prev"), labelledby: "glPrevT", describedby: "glPrevM", initialFocus: q("#glPrevOk"), onClose: () => finish(false) });
+    });
+}
+
 function handleBackupFileSelected(file) {
     const reader = new FileReader();
     reader.onload = async function () {
@@ -1814,28 +1961,17 @@ function handleBackupFileSelected(file) {
         }
 
         try {
-            // فایل برنامه (بدون تمرین) فقط به «کاربر فعال» اضافه می‌شود؛ وقتی چند کاربر هست اول مقصد را نشان می‌دهیم
+            // فایل برنامه (بدون تمرین): اول پیش‌نمایش، بعد بعد از تأیید به کاربر فعال اضافه می‌شود
             const isProgramFile = !Array.isArray(data.workouts) &&
                 !!(data.programsRaw || data.programs || data.catalogAdditions || data.exercises);
             if (isProgramFile) {
-                const users = getUsers();
-                if (users.length > 1) {
-                    const active = getUserById(getActiveUserId());
-                    const list = users.map(u =>
-                        `• ${getUserDisplayName(u)}: ${toFa(getUserProgramCount(u.id))} برنامه${u.id === active.id ? " (کاربر فعال)" : ""}`
-                    ).join("\n");
-                    const ok = await glConfirm(
-                        `این برنامه فقط برای کاربر فعال «${getUserDisplayName(active)}» اضافه می‌شود.\n\n${list}\n\n` +
-                        "اگر برنامه‌های قبلی‌ات زیر کاربر دیگری است، اول او را از نوار بالا انتخاب کن و بعد برنامه را اضافه کن.",
-                        { title: "برنامه برای کدام کاربر؟", ok: "اضافه کن", cancel: "انصراف" }
-                    );
-                    if (!ok) return;
-                }
+                await previewAndImportProgram(data);
+                return;
             }
             // پشتیبان کامل همه‌ی اطلاعات فعلی را جایگزین می‌کند؛ پس قبلش تأیید می‌گیریم
             if (Array.isArray(data.workouts) && hasBackableData() && !(await glConfirm(
                 "بازیابی پشتیبان، همه‌ی اطلاعات فعلی (همه‌ی کاربران، تمرین‌ها و برنامه‌ها) را با محتوای این فایل جایگزین می‌کند. ادامه می‌دهی؟\n\n" +
-                "اگر فقط می‌خواهی اطلاعات تمرین یک کاربر را به داده‌های فعلی اضافه کنی، از صفحه‌ی «کاربران» دکمه‌ی «به‌روزرسانی اطلاعات تمرین» را بزن.",
+                "اگر فقط می‌خواهی اطلاعات تمرین یک کاربر را به داده‌های فعلی اضافه کنی، از صفحه‌ی «برنامه‌های تمرینی» دکمه‌ی «به‌روزرسانی اطلاعات تمرین» را بزن.",
                 { title: "جایگزینی اطلاعات فعلی", ok: "جایگزین کن", cancel: "انصراف", danger: true }
             ))) return;
             const res = await restoreBackup(data);

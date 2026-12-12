@@ -450,7 +450,7 @@
                 (programs[mk].sessions[k].exercises || []).forEach(e => { if (!seen.includes(e.id)) seen.push(e.id); })));
             ws.forEach(w => (w.exercises || []).forEach(e => { if (!seen.includes(e.id)) seen.push(e.id); }));
             const rank = id => {
-                const cat = (catalog[id] && catalog[id].category) || MUSCLE_MAP[id];
+                const cat = getExerciseCategory(id, catalog[id]);
                 const i = MUSCLE_ORDER.indexOf(cat);
                 return i === -1 ? 99 : i;
             };
@@ -536,7 +536,6 @@
        هر ستی که وزنه یا تکرارش ثبت شده یک ست حساب می‌شود.
     ========================= */
     const MUSCLE_ORDER = MUSCLE_GROUP_ORDER;
-    const MUSCLE_MAP = EXERCISE_CATEGORIES_MAP;
 
     function computeMuscleSets(ctx, range) {
         const { workouts, catalog, today } = ctx;
@@ -548,7 +547,7 @@
         let other = 0;
 
         ws.forEach(w => (w.exercises || []).forEach(ex => {
-            const cat = (catalog[ex.id] && catalog[ex.id].category) || MUSCLE_MAP[ex.id] || null;
+            const cat = (catalog[ex.id] && catalog[ex.id].category) || null;
             (ex.sets || []).forEach(s => {
                 if (!isSetFilled(s)) return;
                 if (cat && counts[cat] !== undefined) counts[cat] += 1;

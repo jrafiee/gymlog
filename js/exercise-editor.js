@@ -103,10 +103,9 @@
     /* ---------- خروجی exercise-catalog.js ---------- */
     function buildCatalogJs() {
         const catalog = getEffectiveCatalog();
-        const map = EXERCISE_CATEGORIES_MAP;
         const groups = {};
         Object.keys(catalog).forEach(id => {
-            const cat = catalog[id].category || map[id] || "سایر";
+            const cat = getExerciseCategory(id, catalog[id]);
             (groups[cat] = groups[cat] || []).push(id);
         });
         const cats = CATS.filter(c => groups[c]).concat(Object.keys(groups).filter(c => !CATS.includes(c)));
@@ -139,6 +138,18 @@
    id هر حرکت باید ثابت بماند، چون سابقه‌ی تمرین‌ها
    بر اساس همین id ذخیره می‌شود.
 ===================================================== */
+
+/* =====================================================
+   دسته‌های بانک حرکات (فقط همین‌جا تعریف می‌شود)
+
+   MUSCLE_GROUP_ORDER   : گروه‌های عضلانی؛ نمودار عنکبوتی داشبورد فقط از همین‌ها استفاده می‌کند.
+   CATEGORY_GROUP_ORDER : همه‌ی دسته‌های بانک حرکات (گروه‌های عضلانی + دسته‌های ویژه).
+   ترتیب این لیست‌ها ترتیب نمایش دسته‌ها در برنامه است، و
+   مقدار category هر حرکت باید دقیقاً یکی از نام‌های این لیست باشد.
+   برای دسته‌ی جدید فقط نامش را به لیست اضافه کن.
+===================================================== */
+const MUSCLE_GROUP_ORDER = ${JSON.stringify(MUSCLE_GROUP_ORDER)};
+const CATEGORY_GROUP_ORDER = MUSCLE_GROUP_ORDER.concat(${JSON.stringify(CATEGORY_GROUP_ORDER.slice(MUSCLE_GROUP_ORDER.length))});
 
 const exerciseCatalog = {
 
@@ -182,7 +193,6 @@ ${blocks.join(",\n\n\n")}
         const catalog = getEffectiveCatalog();
         const isEdit = !!editId && !!catalog[editId];
         const src = isEdit ? catalog[editId] : {};
-        const mapCat = EXERCISE_CATEGORIES_MAP[editId] || "";
         const bwSet = (window.DashAnalytics && window.DashAnalytics.BODYWEIGHT_IDS) || new Set();
         const forcedBw = isEdit && bwSet.has(editId);
         const isBuiltIn = isEdit && typeof exerciseCatalog !== "undefined" && !!exerciseCatalog[editId];
@@ -193,7 +203,7 @@ ${blocks.join(",\n\n\n")}
             idTouched: isEdit,
             busy: false
         };
-        const category = src.category || mapCat || CATS[0];
+        const category = src.category || CATS[0];
 
         const overlay = document.createElement("div");
         overlay.className = "ee-overlay";

@@ -776,11 +776,59 @@ async function deleteProgramFlow(mKey) {
     toast("برنامه حذف شد.");
 }
 
+/* فایل نمونه‌ی برنامه: نشان می‌دهد فایل قابل بارگذاری چه ساختاری دارد */
+function downloadSampleProgramFile() {
+    const sample = {
+        _help: [
+            "این یک فایل نمونه برای بارگذاری برنامه‌ی تمرینی در GymLog است. فایل خودت را با همین ساختار بساز.",
+            "programsRaw: هر کلید یک برنامه است (مثلاً month1). title عنوان برنامه است.",
+            "sessions: هر کلید شماره‌ی جلسه است (\"1\"، \"2\"، …) و title عنوان آن جلسه.",
+            "exercises: فهرست حرکات به‌ترتیب اجرا. id باید شناسه‌ی حرکت در «بانک حرکات» باشد (مثلاً machine_chest_press).",
+            "target: هدف ست و تکرار به شکل «ست × تکرار»؛ برای بازه «4 × 6–10»؛ برای زمان «3 × 30–45 ثانیه».",
+            "rest: زمان استراحت (مثلاً «90 ثانیه» یا «2 دقیقه»). sets: تعداد ست (عدد ۱ تا ۱۲).",
+            "superset (اختیاری): حرکات پشت‌سرهم با مقدار یکسان، یک سوپرست حساب می‌شوند.",
+            "catalogAdditions (اختیاری): اگر حرکت جدیدی استفاده کرده‌ای که در بانک حرکات نیست، اینجا تعریف کن. در این نمونه استفاده نشده است.",
+            "قبل از افزودن، پیش‌نمایش برنامه نشان داده می‌شود و فقط با تأیید تو اضافه می‌شود."
+        ],
+        app: "GymLog Program",
+        schemaVersion: 1,
+        programsRaw: {
+            month1: {
+                title: "برنامه نمونه",
+                sessions: {
+                    "1": {
+                        title: "سینه + پشت بازو",
+                        exercises: [
+                            { id: "machine_chest_press", target: "4 × 6–10", rest: "2 دقیقه", sets: 4 },
+                            { id: "incline_dumbbell_press", target: "3 × 8–12", rest: "90 ثانیه", sets: 3 },
+                            { id: "rope_triceps_pushdown", target: "3 × 8–12", rest: "90 ثانیه", sets: 3 },
+                            { id: "plank", target: "3 × 30–45 ثانیه", rest: "60 ثانیه", sets: 3 }
+                        ]
+                    },
+                    "2": {
+                        title: "پشت + جلو بازو",
+                        exercises: [
+                            { id: "medium_grip_lat_pulldown", target: "4 × 6–10", rest: "2 دقیقه", sets: 4 },
+                            { id: "seated_cable_row", target: "3 × 8–12", rest: "90 ثانیه", sets: 3 },
+                            { id: "hammer_curl", target: "3 × 8–12", rest: "60 ثانیه", sets: 3, superset: "1" },
+                            { id: "cable_curl", target: "3 × 10–15", rest: "60 ثانیه", sets: 3, superset: "1" }
+                        ]
+                    }
+                }
+            }
+        }
+    };
+    downloadBlob(new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" }), "gymlog-program-sample.json");
+    toast("فایل نمونه دانلود شد.");
+}
+
 function renderProgramsView() {
     const container = document.getElementById("viewProgramsContainer");
     if (!container) return;
 
     const monthKeys = Object.keys(workoutPrograms || {});
+    const activeUser = typeof getUserById === "function" ? getUserById(getActiveUserId()) : null;
+    const activeName = esc(typeof getUserDisplayName === "function" ? getUserDisplayName(activeUser) : "");
 
     let programsCardsHtml = "";
     if (monthKeys.length === 0) {
@@ -820,7 +868,7 @@ function renderProgramsView() {
 
     container.innerHTML = `
         <div class="gl-page-head">
-            <h2 class="gl-page-title">برنامه‌های تمرینی</h2>
+            <div><h2 class="gl-page-title">برنامه‌های تمرینی</h2><span class="gl-muted-sm">کاربر فعال: <strong>${activeName}</strong>؛ برنامه‌ها و اطلاعات تمرین این صفحه مربوط به همین کاربر است (کاربر را از نوار بالا یا صفحه‌ی «کاربران» عوض کن).</span></div>
             <button type="button" class="primary-btn gl-new-prog-btn" id="progsBuildBtn">${ico("programs")}ساخت برنامه‌ی جدید</button>
         </div>
 
@@ -835,6 +883,7 @@ function renderProgramsView() {
                         </p>
                         <div class="gl-upload-badges">
                             <span class="gl-badge">${ico("file", 14)}فایل برنامه (با پسوند .json)</span>
+                            <span class="gl-badge">${ico("check", 14)}پیش‌نمایش قبل از افزودن</span>
                             <span class="gl-badge">${ico("lock", 14)}ذخیره‌سازی امن روی همین دستگاه</span>
                             <span class="gl-badge">${ico("history", 14)}حفظ کامل دوره‌ها و تاریخچه قبلی</span>
                         </div>
@@ -844,6 +893,25 @@ function renderProgramsView() {
                     <label class="primary-btn file-btn gl-upload-btn">
                         ${ico("upload")}بارگذاری فایل برنامه جدید
                         <input type="file" id="programsTabUploadInput" accept=".json" hidden>
+                    </label>
+                    <button type="button" class="secondary-btn gl-sample-btn" id="programsSampleBtn">${ico("download")}دانلود فایل نمونه</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="gl-upload-box gl-merge-box">
+            <div class="gl-upload-inner">
+                <div class="gl-upload-content">
+                    <div class="gl-upload-icon" aria-hidden="true">${glIcon("sync", 24)}</div>
+                    <div class="gl-upload-text">
+                        <h3>به‌روزرسانی اطلاعات تمرین</h3>
+                        <p>فایل پشتیبان یک کاربر (مثلاً شاگرد یا خودت روی دستگاه دیگر) را انتخاب کن تا تمرین‌ها، برنامه‌ها و اندازه‌گیری‌های آن به اطلاعات «${activeName}» اضافه شود. موارد تکراری دوباره ثبت نمی‌شوند و چیزی حذف نمی‌شود.</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="secondary-btn file-btn gl-upload-btn">
+                        ${ico("upload")}انتخاب فایل پشتیبان
+                        <input type="file" id="programsMergeInput" accept=".json" hidden>
                     </label>
                 </div>
             </div>
@@ -889,6 +957,18 @@ function renderProgramsView() {
         if (typeof openProgramBuilder === "function") openProgramBuilder();
     });
 
+    const sampleBtn = container.querySelector("#programsSampleBtn");
+    if (sampleBtn) sampleBtn.addEventListener("click", downloadSampleProgramFile);
+
+    const mergeInput = container.querySelector("#programsMergeInput");
+    if (mergeInput) {
+        mergeInput.addEventListener("change", async e => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (file && typeof glMergeFromFile === "function") await glMergeFromFile(file, getActiveUserId());
+        });
+    }
+
     const uploadInput = container.querySelector("#programsTabUploadInput");
     if (uploadInput) {
         uploadInput.addEventListener("change", e => {
@@ -913,7 +993,7 @@ function renderBankView() {
     const groups = {};
     keys.forEach(k => {
         const item = catalog[k];
-        const cat = item.category || EXERCISE_CATEGORIES_MAP[k] || "سایر";
+        const cat = getExerciseCategory(k, item);
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push({ key: k, ...item });
     });
@@ -1252,12 +1332,12 @@ const HELP_GROUPS = [
                     <ol>
                         <li>شاگرد برنامه را روی گوشی خودش بارگذاری می‌کند و تمرین‌ها را ثبت می‌کند.</li>
                         <li>هر وقت خواستی (مثلاً آخر هر دوره)، از «پشتیبان‌گیری» فایل پشتیبان را می‌گیرد و با پیام‌رسان یا ایمیل برایت می‌فرستد.</li>
-                        <li>تو در «کاربران»، روی دکمه‌ی «به‌روزرسانی اطلاعات تمرین» همان شاگرد می‌زنی و فایل را انتخاب می‌کنی. تمرین‌های جدید اضافه می‌شوند و چیزی حذف نمی‌شود.</li>
+                        <li>تو در «کاربران» روی «مشاهده برنامه‌های …» همان شاگرد می‌زنی (او کاربر فعال می‌شود)، در صفحه‌ی «برنامه‌های تمرینی» روی «به‌روزرسانی اطلاعات تمرین» می‌زنی و فایل را انتخاب می‌کنی. تمرین‌های جدید اضافه می‌شوند و چیزی حذف نمی‌شود.</li>
                     </ol>`
             },
             {
                 q: "چطور برنامه‌ی جدید بدهم؟",
-                a: `<p>در «کاربران» روی «ساخت برنامه تمرینی» همان شاگرد بزن، حرکات و ست و تکرار را مشخص کن و در مرحله‌ی آخر «فقط دانلود فایل برنامه» را انتخاب کن. فایل را برای شاگرد بفرست تا از «برنامه‌های تمرینی ← بارگذاری برنامه‌ی جدید» اضافه‌اش کند. برنامه‌های قبلی و همه‌ی سوابق او حفظ می‌شود و نمودارها روند را در برنامه‌های مختلف نشان می‌دهند.</p>`
+                a: `<p>در «کاربران» روی «مشاهده برنامه‌های …» همان شاگرد بزن، در صفحه‌ی «برنامه‌های تمرینی» روی «ساخت برنامه‌ی جدید» بزن، حرکات و ست و تکرار را مشخص کن و در مرحله‌ی آخر «فقط دانلود فایل برنامه» را انتخاب کن. فایل را برای شاگرد بفرست تا از «برنامه‌های تمرینی ← بارگذاری برنامه‌ی جدید» اضافه‌اش کند (قبل از افزودن پیش‌نمایش برنامه نشان داده می‌شود و فایل نمونه‌ی ساختار هم در همان صفحه هست). برنامه‌های قبلی و همه‌ی سوابق او حفظ می‌شود و نمودارها روند را در برنامه‌های مختلف نشان می‌دهند.</p>`
             },
             {
                 q: "از کجا بفهمم وقت برنامه‌ی جدید است؟",
@@ -1283,7 +1363,7 @@ const HELP_GROUPS = [
             },
             {
                 q: "فایل پشتیبان را چطور برگردانم؟",
-                a: `<p>از «پشتیبان‌گیری ← بازیابی از فایل پشتیبان» فایل را انتخاب کن. توجه: بازیابی کامل، اطلاعات فعلی را با محتوای فایل <b>جایگزین</b> می‌کند. اگر فقط می‌خواهی تمرین‌های یک فایل را به اطلاعات فعلی <b>اضافه</b> کنی، از «کاربران ← به‌روزرسانی اطلاعات تمرین» استفاده کن.</p>`
+                a: `<p>از «پشتیبان‌گیری ← بازیابی از فایل پشتیبان» فایل را انتخاب کن. توجه: بازیابی کامل، اطلاعات فعلی را با محتوای فایل <b>جایگزین</b> می‌کند. اگر فقط می‌خواهی تمرین‌های یک فایل را به اطلاعات فعلی <b>اضافه</b> کنی، از «برنامه‌های تمرینی ← به‌روزرسانی اطلاعات تمرین» استفاده کن.</p>`
             },
             {
                 q: "چطور اطلاعاتم را به گوشی یا مرورگر دیگر ببرم؟",

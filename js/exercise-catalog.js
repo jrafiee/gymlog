@@ -2,7 +2,7 @@
    کاتالوگ استاندارد حرکات
 
    این بخش فقط شامل اطلاعات ثابتِ خودِ حرکت است:
-   نام، تصویر/ویدیوی آموزشی، و نحوه‌ی اجرا.
+   نام، دسته (category)، تصویر/ویدیوی آموزشی، و نحوه‌ی اجرا.
 
    هیچ ارتباطی به ماه یا برنامه‌ی خاصی ندارد.
 
@@ -16,6 +16,18 @@
    از لیست exercises برنامه‌ی جدید حذفش کنید.
 ===================================================== */
 
+/* =====================================================
+   دسته‌های بانک حرکات (فقط همین‌جا تعریف می‌شود)
+
+   MUSCLE_GROUP_ORDER   : گروه‌های عضلانی؛ نمودار عنکبوتی داشبورد فقط از همین‌ها استفاده می‌کند.
+   CATEGORY_GROUP_ORDER : همه‌ی دسته‌های بانک حرکات (گروه‌های عضلانی + دسته‌های ویژه).
+   ترتیب این لیست‌ها ترتیب نمایش دسته‌ها در برنامه است، و
+   مقدار category هر حرکت باید دقیقاً یکی از نام‌های این لیست باشد.
+   برای دسته‌ی جدید فقط نامش را به لیست اضافه کن.
+===================================================== */
+const MUSCLE_GROUP_ORDER = ["سینه", "پشت", "سرشانه", "جلو بازو", "پشت بازو", "پا", "شکم"];
+const CATEGORY_GROUP_ORDER = MUSCLE_GROUP_ORDER.concat(["حرکات عملکردی کوهنوردی", "قدرت پنجه و ساعد"]);
+
 const exerciseCatalog = {
 
     /* =================================================
@@ -24,6 +36,7 @@ const exerciseCatalog = {
 
     machine_chest_press: {
         name: "پرس سینه دستگاه",
+        category: "سینه",
         images: ["assets/exercises/machine-chest-press.mp4"],
         instructions: [
             "کتف‌ها را عقب و پایین نگه دار.",
@@ -34,6 +47,7 @@ const exerciseCatalog = {
 
     incline_dumbbell_press: {
         name: "پرس بالا سینه دمبل",
+        category: "سینه",
         images: ["assets/exercises/incline-dumbbell-press.mp4"],
         instructions: [
             "میز را حدود 30 تا 45 درجه تنظیم کن.",
@@ -44,6 +58,7 @@ const exerciseCatalog = {
 
     dumbbell_fly: {
         name: "فلای دمبل",
+        category: "سینه",
         images: ["assets/exercises/dumbbell_fly.mp4"],
         instructions: [
             "آرنج‌ها را کمی خم نگه دار.",
@@ -54,6 +69,7 @@ const exerciseCatalog = {
 
     elevated_pushup: {
         name: "شنا روی پایه",
+        category: "سینه",
         images: ["assets/exercises/elevated_pushup.mp4"],
         instructions: [
             "بدن را از سر تا لگن در یک خط نگه دار.",
@@ -64,6 +80,7 @@ const exerciseCatalog = {
 
     incline_pushup: {
         name: "شنا شیب‌دار",
+        category: "سینه",
         images: ["assets/exercises/incline_pushup.mp4"],
         instructions: [
             "دست‌ها را روی سطحی مرتفع‌تر از زمین قرار بده.",
@@ -75,6 +92,7 @@ const exerciseCatalog = {
 
     cable_crossover: {
         name: "کراس اور سیم‌کش",
+        category: "سینه",
         images: ["assets/exercises/cable_crossover.mp4"],
         instructions: [
             "دسته‌های سیم‌کش را در ارتفاع مناسب تنظیم کن.",
@@ -86,6 +104,7 @@ const exerciseCatalog = {
 
     close_grip_dumbbell_press: {
         name: "پرس سینه دمبل دست جمع",
+        category: "سینه",
         images: ["assets/exercises/close_grip_dumbbell_press.mp4"],
         instructions: [
             "دمبل‌ها را نزدیک یکدیگر بالای سینه نگه دار.",
@@ -102,6 +121,7 @@ const exerciseCatalog = {
 
     rope_triceps_pushdown: {
         name: "پشت بازو سیم‌کش طناب",
+        category: "پشت بازو",
         images: ["assets/exercises/rope_triceps_pushdown.mp4"],
         instructions: [
             "آرنج‌ها را نزدیک بدن ثابت نگه دار.",
@@ -113,6 +133,7 @@ const exerciseCatalog = {
 
     overhead_cable_triceps: {
         name: "پشت بازو بالای سر با سیم‌کش",
+        category: "پشت بازو",
         images: ["assets/exercises/overhead_cable_triceps.jpg"],
         instructions: [
             "آرنج‌ها را تا حد ممکن ثابت نگه دار.",
@@ -124,6 +145,7 @@ const exerciseCatalog = {
 
     lying_dumbbell_triceps_extension: {
         name: "پشت بازو دمبل خوابیده",
+        category: "پشت بازو",
         images: ["assets/exercises/lying_dumbbell_triceps_extension.mp4"],
         instructions: [
             "روی نیمکت به پشت دراز بکش و دمبل‌ها را بالای سینه نگه دار.",
@@ -140,6 +162,7 @@ const exerciseCatalog = {
 
     dead_bug: {
         name: "Dead Bug",
+        category: "شکم",
         images: ["assets/exercises/dead-bug.jpg"],
         instructions: [
             "کمر پایین را روی زمین ثابت نگه دار.",
@@ -150,6 +173,7 @@ const exerciseCatalog = {
 
     crunch: {
         name: "کرانچ",
+        category: "شکم",
         images: ["assets/exercises/crunch.mp4"],
         instructions: [
             "کمر پایین را روی زمین نگه دار.",
@@ -160,6 +184,7 @@ const exerciseCatalog = {
 
     cable_crunch: {
         name: "کرانچ کابل",
+        category: "شکم",
         images: ["assets/exercises/cable_crunch.mp4"],
         instructions: [
             "طناب را به قسمت بالایی سیم‌کش وصل کن.",
@@ -171,6 +196,7 @@ const exerciseCatalog = {
 
     side_plank: {
         name: "پلانک بغل",
+        category: "شکم",
         images: ["assets/exercises/side_plank.mp4"],
         instructions: [
             "روی یک ساعد و لبه خارجی پا قرار بگیر.",
@@ -182,6 +208,7 @@ const exerciseCatalog = {
 
     plank: {
         name: "پلانک",
+        category: "شکم",
         images: ["assets/exercises/plank.mp4"],
         instructions: [
             "بدن را از سر تا پاشنه در یک خط نگه دار.",
@@ -192,6 +219,7 @@ const exerciseCatalog = {
 
     pallof_press: {
         name: "پرس پالوف",
+        category: "شکم",
         images: ["assets/exercises/pallof_press.gif"],
         instructions: [
             "در کنار دستگاه سیم‌کش بایست و بدن را کاملاً ثابت نگه دار.",
@@ -208,6 +236,7 @@ const exerciseCatalog = {
 
     wide_lat_pulldown: {
         name: "زیربغل سیم‌کش دست باز از جلو",
+        category: "پشت",
         images: ["assets/exercises/lat_pulldown_wide.mp4"],
         instructions: [
             "سینه را کمی بالا نگه دار.",
@@ -219,6 +248,7 @@ const exerciseCatalog = {
 
     medium_grip_lat_pulldown: {
         name: "زیربغل سیم‌کش دست متوسط",
+        category: "پشت",
         images: ["assets/exercises/medium_grip_lat_pulldown.mp4"],
         instructions: [
             "دسته را با فاصله‌ای حدود عرض شانه بگیر.",
@@ -230,6 +260,7 @@ const exerciseCatalog = {
 
     seated_cable_row: {
         name: "قایقی سیم‌کش",
+        category: "پشت",
         images: ["assets/exercises/seated_cable_row.mp4"],
         instructions: [
             "کمر را صاف و سینه را باز نگه دار.",
@@ -241,6 +272,7 @@ const exerciseCatalog = {
 
     chest_supported_row: {
         name: "پارویی دمبل روی میز شیب‌دار",
+        category: "پشت",
         images: ["assets/exercises/chest_supported_row.mp4"],
         instructions: [
             "سینه را کاملاً روی نیمکت تکیه بده.",
@@ -252,6 +284,7 @@ const exerciseCatalog = {
 
     t_bar_row: {
         name: "تی‌بار رو / دستگاه روئینگ",
+        category: "پشت",
         images: ["assets/exercises/t_bar_row.mp4"],
         instructions: [
             "پاها را ثابت و کمر را در وضعیت خنثی نگه دار.",
@@ -263,6 +296,7 @@ const exerciseCatalog = {
 
     straight_arm_pullover: {
         name: "پول‌اور سیم‌کش دست صاف با طناب",
+        category: "پشت",
         images: ["assets/exercises/straight_arm_pullover.mp4"],
         instructions: [
             "آرنج‌ها را کمی خم ولی تقریباً ثابت نگه دار.",
@@ -279,6 +313,7 @@ const exerciseCatalog = {
 
     dumbbell_shoulder_press: {
         name: "پرس سرشانه دمبل نشسته",
+        category: "سرشانه",
         images: ["assets/exercises/dumbbell_shoulder_press.mp4"],
         instructions: [
             "روی نیمکت با پشتی تقریباً عمودی بنشین.",
@@ -290,6 +325,7 @@ const exerciseCatalog = {
 
     dumbbell_lateral_raise: {
         name: "نشر جانب دمبل",
+        category: "سرشانه",
         images: ["assets/exercises/dumbbell_lateral_raise.mp4"],
         instructions: [
             "دمبل‌ها را با آرنج کمی خم نگه دار.",
@@ -301,6 +337,7 @@ const exerciseCatalog = {
 
     rear_delt_fly: {
         name: "نشر خم دمبل خوابیده روی میز شیب‌دار",
+        category: "سرشانه",
         images: ["assets/exercises/rear_delt_fly_incline_bench.mp4"],
         instructions: [
             "سینه را کاملاً روی میز شیب‌دار قرار بده.",
@@ -312,6 +349,7 @@ const exerciseCatalog = {
 
     face_pull: {
         name: "فیس پول سیم‌کش",
+        category: "سرشانه",
         images: ["assets/exercises/face_pull.mp4"],
         instructions: [
             "طناب را تقریباً در ارتفاع صورت تنظیم کن.",
@@ -341,6 +379,7 @@ const exerciseCatalog = {
 
     leg_press: {
         name: "پرس پا",
+        category: "پا",
         images: ["assets/exercises/leg_press.mp4"],
         instructions: [
             "پاها را با فاصله مناسب روی صفحه قرار بده.",
@@ -352,6 +391,7 @@ const exerciseCatalog = {
 
     smith_squat: {
         name: "اسکوات اسمیت",
+        category: "پا",
         images: ["assets/exercises/smith_squat.mp4"],
         instructions: [
             "پاها را در وضعیت پایدار زیر میله قرار بده.",
@@ -363,6 +403,7 @@ const exerciseCatalog = {
 
     lying_leg_curl: {
         name: "پشت پا خوابیده",
+        category: "پا",
         images: ["assets/exercises/lying_leg_curl.mp4"],
         instructions: [
             "لگن را روی دستگاه ثابت نگه دار.",
@@ -374,6 +415,7 @@ const exerciseCatalog = {
 
     leg_extension: {
         name: "جلو پا دستگاه",
+        category: "پا",
         images: ["assets/exercises/leg_extension.mp4"],
         instructions: [
             "زانو را با محور دستگاه هم‌راستا کن.",
@@ -385,6 +427,7 @@ const exerciseCatalog = {
 
     bulgarian_split_squat: {
         name: "بلغارین اسپلیت اسکوات دمبل",
+        category: "پا",
         images: ["assets/exercises/bulgarian_split_squat.gif"],
         instructions: [
             "پای عقب را روی نیمکت قرار بده.",
@@ -396,6 +439,7 @@ const exerciseCatalog = {
 
     smith_calf_raise: {
         name: "ساق پا ایستاده اسمیت",
+        category: "پا",
         images: ["assets/exercises/smith_calf_raise.mp4"],
         instructions: [
             "پنجه‌ها را روی سطح مناسب قرار بده.",
@@ -407,6 +451,7 @@ const exerciseCatalog = {
 	
 	    dumbbell_romanian_deadlift: {
         name: "ددلیفت رومانیایی دمبل",
+        category: "پا",
         images: ["assets/exercises/dumbbell_romanian_deadlift.mp4"],
         instructions: [
             "مبل‌های خود را انتخاب و جلوی ران‌ها نگه دارید",
@@ -427,6 +472,7 @@ const exerciseCatalog = {
 
     hammer_curl: {
         name: "جلو بازو چکشی دمبل",
+        category: "جلو بازو",
         images: ["assets/exercises/hammer_curl.mp4"],
         instructions: [
             "کف دست‌ها را رو به یکدیگر نگه دار.",
@@ -438,6 +484,7 @@ const exerciseCatalog = {
 
     cable_curl: {
         name: "جلو بازو سیم‌کش",
+        category: "جلو بازو",
         images: ["assets/exercises/cable-curl.mp4"],
         instructions: [
             "آرنج‌ها را کنار بدن ثابت نگه دار.",
@@ -453,6 +500,7 @@ const exerciseCatalog = {
 
     step_up: {
         name: "استپ‌آپ دمبل",
+        category: "حرکات عملکردی کوهنوردی",
         images: ["assets/exercises/step_up.gif"],
         instructions: [
             "یک سکو یا جعبه محکم با ارتفاع مناسب انتخاب کن.",
@@ -465,6 +513,7 @@ const exerciseCatalog = {
 
     step_down: {
         name: "استپ‌داون کنترل‌شده",
+        category: "حرکات عملکردی کوهنوردی",
         images: ["assets/exercises/step_down.mp4"],
         instructions: [
             "روی یک سکوی کوتاه و محکم بایست.",
@@ -477,6 +526,7 @@ const exerciseCatalog = {
 
     seated_calf_raise: {
         name: "ساق پا نشسته",
+        category: "حرکات عملکردی کوهنوردی",
         images: ["assets/exercises/seated_calf_raise.mp4"],
         instructions: [
             "روی دستگاه ساق پا نشسته قرار بگیر.",
@@ -490,6 +540,7 @@ const exerciseCatalog = {
 
     tibialis_raise: {
         name: "تیبیالیس ریز",
+        category: "حرکات عملکردی کوهنوردی",
         images: ["assets/exercises/tibialis_raise.mp4"],
         instructions: [
             "به دیوار تکیه بده و پاشنه‌ها را روی زمین نگه دار.",
@@ -510,6 +561,7 @@ const exerciseCatalog = {
 
     assisted_dead_hang: {
         name: "آویزان‌شدن کمکی",
+        category: "قدرت پنجه و ساعد",
         images: ["assets/exercises/assisted_dead_hang.jpg"],
         instructions: [
             "از میله بارفیکس با دست‌ها کمی بیشتر از عرض شانه آویزان شو.",
@@ -523,6 +575,7 @@ const exerciseCatalog = {
 
     farmers_carry: {
         name: "فارمر کری",
+        category: "قدرت پنجه و ساعد",
         images: ["assets/exercises/farmers_carry.mp4"],
         instructions: [
             "دو دمبل با وزن مناسب انتخاب کن.",
@@ -535,6 +588,7 @@ const exerciseCatalog = {
     },
 	    farmers_hold: {
         name: "فارمر هولد (نگه‌داشتن دمبل)",
+        category: "قدرت پنجه و ساعد",
         images: ["assets/exercises/farmers_hold.mp4"],
         instructions: [
             "دو دمبل با وزن مناسب انتخاب کن.",
@@ -548,6 +602,7 @@ const exerciseCatalog = {
 
     plate_pinch_hold: {
         name: "نگه‌داشتن صفحه وزنه با انگشتان",
+        category: "قدرت پنجه و ساعد",
         images: ["assets/exercises/plate_pinch_hold.mp4"],
         instructions: [
             "یک یا دو صفحه وزنه مناسب انتخاب کن.",

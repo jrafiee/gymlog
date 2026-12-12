@@ -60,7 +60,7 @@
     }
 
     function catOf(id, item) {
-        return (item && item.category) || EXERCISE_CATEGORIES_MAP[id] || "سایر";
+        return getExerciseCategory(id, item);
     }
 
     function isDesktopLayout() {
@@ -384,11 +384,16 @@
             <div class="pb-tiles">${tiles}</div>
             ${trendBlockHtml(u)}
             ${notesBlockHtml(u)}
+            <div class="pb-block pb-prog-link">
+                <div class="pb-block-head">
+                    <h4 class="pb-block-title">${ico("programs", 18)}برنامه‌های تمرینی</h4>
+                    <button type="button" class="secondary-btn pb-sm-btn" data-act="programs">مشاهده برنامه‌های ${esc(name)}</button>
+                </div>
+                <p class="pb-hint">فهرست برنامه‌ها، بارگذاری برنامه‌ی جدید، ساخت برنامه و «به‌روزرسانی اطلاعات تمرین» همه در صفحه‌ی «برنامه‌های تمرینی» انجام می‌شود. اگر این کاربر فعال نباشد، با زدن دکمه‌ی بالا فعال می‌شود.</p>
+            </div>
             <div class="pb-user-btns">
                 ${isActive ? "" : `<button type="button" class="primary-btn" data-act="select">انتخاب این کاربر</button>`}
                 <button type="button" class="secondary-btn" data-act="edit">ویرایش مشخصات</button>
-                <button type="button" class="secondary-btn" data-act="build">ساخت برنامه تمرینی</button>
-                <button type="button" class="secondary-btn" data-act="merge">به‌روزرسانی اطلاعات تمرین</button>
                 <button type="button" class="secondary-btn" data-act="export">پشتیبان این کاربر</button>
                 <button type="button" class="danger-btn" data-act="delete">حذف کاربر</button>
             </div>`;
@@ -504,8 +509,7 @@
                 <button type="button" class="primary-btn" id="pbUserAdd">+ افزودن کاربر جدید</button>
             </div>
             <div class="pb-user-list ${compact ? "pb-user-list-compact" : ""}">${users.map(u => userCardHtml(u, activeId, compact, compact && u.id === expandedUserId)).join("")}</div>
-            <p class="pb-note">«به‌روزرسانی اطلاعات تمرین»: فایل پشتیبان یک کاربر را انتخاب می‌کنی و تمرین‌ها، برنامه‌ها و اندازه‌گیری‌های وزن و دور کمر آن به اطلاعات همین کاربر اضافه می‌شود؛ موارد تکراری دوباره ثبت نمی‌شوند و چیزی حذف نمی‌شود. «پشتیبان این کاربر» فقط اطلاعات همان کاربر را می‌دهد؛ پشتیبان همه‌ی کاربران از بخش «پشتیبان‌گیری» گرفته می‌شود. روند وزن و دور کمر از اندازه‌گیری‌هایی ساخته می‌شود که ثبت می‌کنی؛ با هر بار ویرایش مشخصات هم، اگر مقدار عوض شده باشد، یک اندازه‌گیری تازه ثبت می‌شود. شاخص توده‌ی بدنی و نسبت دور کمر به قد فقط مرجع تقریبی‌اند.</p>
-            <input type="file" id="pbMergeFile" accept=".json" hidden>
+            <p class="pb-note">«به‌روزرسانی اطلاعات تمرین» (در صفحه‌ی «برنامه‌های تمرینی» همان کاربر): فایل پشتیبان یک کاربر را انتخاب می‌کنی و تمرین‌ها، برنامه‌ها و اندازه‌گیری‌های وزن و دور کمر آن به اطلاعات همین کاربر اضافه می‌شود؛ موارد تکراری دوباره ثبت نمی‌شوند و چیزی حذف نمی‌شود. «پشتیبان این کاربر» فقط اطلاعات همان کاربر را می‌دهد؛ پشتیبان همه‌ی کاربران از بخش «پشتیبان‌گیری» گرفته می‌شود. روند وزن و دور کمر از اندازه‌گیری‌هایی ساخته می‌شود که ثبت می‌کنی؛ با هر بار ویرایش مشخصات هم، اگر مقدار عوض شده باشد، یک اندازه‌گیری تازه ثبت می‌شود. شاخص توده‌ی بدنی و نسبت دور کمر به قد فقط مرجع تقریبی‌اند.</p>
         </div>`;
 
         container.querySelector("#pbUserAdd").addEventListener("click", () => {
@@ -513,12 +517,6 @@
             renderUserView();
         });
 
-        const fileInput = container.querySelector("#pbMergeFile");
-        fileInput.addEventListener("change", async e => {
-            const file = e.target.files[0];
-            e.target.value = "";
-            if (file && mergeTargetId) await mergeFromFile(file, mergeTargetId);
-        });
 
         /* یادداشت هر کاربر: ذخیره‌ی خودکار با تأخیر کوتاه و هنگام خروج از کادر */
         container.querySelectorAll("textarea[data-notes]").forEach(ta => {
@@ -571,11 +569,8 @@
             } else if (act === "edit") {
                 editingUserId = uid;
                 renderUserView();
-            } else if (act === "build") {
-                openProgramBuilder(uid);
-            } else if (act === "merge") {
-                mergeTargetId = uid;
-                fileInput.click();
+            } else if (act === "programs") {
+                await openUserPrograms(uid);
             } else if (act === "export") {
                 const ok = exportData({
                     userId: uid,
@@ -686,6 +681,17 @@
         document.addEventListener("keydown", onKey);
         document.body.appendChild(ov);
         glDialogAttach(ov, { dialog: q(".dv-modal"), labelledby: "pbMTitle", onClose: close, initialFocus: q('[name="weight"]') });
+    }
+
+    /* رفتن به صفحه‌ی «برنامه‌های تمرینی» برای یک کاربر (در صورت لزوم او را فعال می‌کند) */
+    async function openUserPrograms(uid) {
+        if (uid === getActiveUserId()) { switchView("programs"); return; }
+        if (!(await setActiveUser(uid))) return;
+        try {
+            sessionStorage.setItem("gymFlash", `کاربر «${getUserDisplayName(getUserById(uid))}» فعال شد؛ برنامه‌های او را می‌بینی.`);
+        } catch (e) { /* ignore */ }
+        history.replaceState(null, "", "#/programs");
+        location.reload();
     }
 
     async function deleteUserFlow(uid) {
@@ -1584,6 +1590,7 @@
     };
 
     window.openProgramBuilder = openProgramBuilder;
+    window.glMergeFromFile = mergeFromFile;
     window.openProgramEditor = function (monthKey) { openProgramBuilder(getActiveUserId(), monthKey); };
     window.renderUserView = renderUserView;
     window.renderUserChip = renderUserChip;

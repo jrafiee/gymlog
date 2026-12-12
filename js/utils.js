@@ -6,8 +6,8 @@
    (escape کردن HTML، تبدیل ارقام، دانلود فایل، دسته‌بندی
    عضلات، تشخیص ویدیو) فقط همین‌جا تعریف می‌شوند.
 
-   نکته: ثابت‌های دسته‌بندی عمداً داخل exercise-catalog.js نیستند،
-   چون آن فایل از «بانک حرکات» به‌صورت خودکار دوباره ساخته می‌شود.
+   نکته: همه‌ی اطلاعات دسته‌بندی حرکات (لیست دسته‌ها، ترتیب و دسته‌ی هر حرکت)
+   فقط در exercise-catalog.js است؛ این فایل چیزی از آن را تکرار نمی‌کند.
 ===================================================== */
 
 /* ---------- HTML ---------- */
@@ -120,67 +120,16 @@ function videoMime(path) {
     return m[1].toLowerCase() === "webm" ? "video/webm" : "video/quicktime";
 }
 
-/* ---------- دسته‌بندی گروه‌های عضلانی (منبع واحد) ---------- */
-const MUSCLE_GROUP_ORDER = ["سینه", "پشت", "سرشانه", "جلو بازو", "پشت بازو", "پا", "شکم"];
-
-/* همه‌ی دسته‌های بانک حرکات (گروه‌های عضلانی + دسته‌های ویژه).
-   نمودار عنکبوتی داشبورد فقط از MUSCLE_GROUP_ORDER استفاده می‌کند. */
-const CATEGORY_GROUP_ORDER = MUSCLE_GROUP_ORDER.concat(["حرکات عملکردی کوهنوردی", "قدرت پنجه و ساعد"]);
-
-const EXERCISE_CATEGORIES_MAP = {
-    machine_chest_press: "سینه",
-    incline_dumbbell_press: "سینه",
-    dumbbell_fly: "سینه",
-    elevated_pushup: "سینه",
-    incline_pushup: "سینه",
-    cable_crossover: "سینه",
-    close_grip_dumbbell_press: "سینه",
-
-    wide_lat_pulldown: "پشت",
-    medium_grip_lat_pulldown: "پشت",
-    seated_cable_row: "پشت",
-    chest_supported_row: "پشت",
-    t_bar_row: "پشت",
-    straight_arm_pullover: "پشت",
-
-    dumbbell_shoulder_press: "سرشانه",
-    dumbbell_lateral_raise: "سرشانه",
-    rear_delt_fly: "سرشانه",
-    face_pull: "سرشانه",
-    machine_shoulder_press: "سرشانه",
-
-    hammer_curl: "جلو بازو",
-    cable_curl: "جلو بازو",
-
-    rope_triceps_pushdown: "پشت بازو",
-    overhead_cable_triceps: "پشت بازو",
-    lying_dumbbell_triceps_extension: "پشت بازو",
-
-    leg_press: "پا",
-    smith_squat: "پا",
-    lying_leg_curl: "پا",
-    leg_extension: "پا",
-    bulgarian_split_squat: "پا",
-    smith_calf_raise: "پا",
-	dumbbell_romanian_deadlift: "پا",
-
-    dead_bug: "شکم",
-    crunch: "شکم",
-    cable_crunch: "شکم",
-    side_plank: "شکم",
-    plank: "شکم",
-    pallof_press: "شکم",
-
-    step_up: "حرکات عملکردی کوهنوردی",
-    step_down: "حرکات عملکردی کوهنوردی",
-    seated_calf_raise: "حرکات عملکردی کوهنوردی",
-    tibialis_raise: "حرکات عملکردی کوهنوردی",
-
-    assisted_dead_hang: "قدرت پنجه و ساعد",
-    farmers_carry: "قدرت پنجه و ساعد",
-    farmers_hold: "قدرت پنجه و ساعد",
-    plate_pinch_hold: "قدرت پنجه و ساعد"
-};
+/* ---------- دسته‌بندی حرکات ----------
+   لیست دسته‌ها (MUSCLE_GROUP_ORDER و CATEGORY_GROUP_ORDER) و دسته‌ی هر حرکت
+   هر دو در exercise-catalog.js تعریف می‌شوند، که پیش از بقیه‌ی اسکریپت‌ها بارگذاری می‌شود. */
+/* دسته‌بندی هر حرکت فقط در خودِ حرکت (فیلد category در exercise-catalog.js یا فرم افزودن/ویرایش حرکت) نگه‌داری می‌شود.
+   این تابع فقط مقدار آن را می‌خواند؛ حرکتی که category ندارد در «سایر» می‌آید. */
+function getExerciseCategory(id, item) {
+    let it = item;
+    if (!it && typeof getEffectiveCatalog === "function") it = getEffectiveCatalog()[id];
+    return (it && it.category) || "سایر";
+}
 
 
 /* ---------- مودال‌ها و دکمه‌ی Back ----------
