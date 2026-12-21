@@ -453,7 +453,7 @@
             const t = e.target;
             if (!t.matches || !t.matches(".weight-input, .reps-input")) return;
             e.preventDefault();
-            const inputs = $$(".weight-input, .reps-input", list);
+            const inputs = $$(".weight-input, .reps-input", list).filter(el => !el.closest("[hidden]"));
             const next = inputs[inputs.indexOf(t) + 1];
             if (next) next.focus(); else t.blur();
         });

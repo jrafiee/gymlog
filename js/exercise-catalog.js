@@ -197,6 +197,7 @@ const exerciseCatalog = {
     side_plank: {
         name: "پلانک بغل",
         category: "شکم",
+        noWeight: true,
         images: ["assets/exercises/side_plank.mp4"],
         instructions: [
             "روی یک ساعد و لبه خارجی پا قرار بگیر.",
@@ -209,6 +210,7 @@ const exerciseCatalog = {
     plank: {
         name: "پلانک",
         category: "شکم",
+        noWeight: true,
         images: ["assets/exercises/plank.mp4"],
         instructions: [
             "بدن را از سر تا پاشنه در یک خط نگه دار.",
@@ -514,6 +516,7 @@ const exerciseCatalog = {
     step_down: {
         name: "استپ‌داون کنترل‌شده",
         category: "حرکات عملکردی کوهنوردی",
+        noWeight: true,
         images: ["assets/exercises/step_down.mp4"],
         instructions: [
             "روی یک سکوی کوتاه و محکم بایست.",
@@ -541,6 +544,7 @@ const exerciseCatalog = {
     tibialis_raise: {
         name: "تیبیالیس ریز",
         category: "حرکات عملکردی کوهنوردی",
+        noWeight: true,
         images: ["assets/exercises/tibialis_raise.mp4"],
         instructions: [
             "به دیوار تکیه بده و پاشنه‌ها را روی زمین نگه دار.",
@@ -562,6 +566,7 @@ const exerciseCatalog = {
     assisted_dead_hang: {
         name: "آویزان‌شدن کمکی",
         category: "قدرت پنجه و ساعد",
+        noWeight: true,
         images: ["assets/exercises/assisted_dead_hang.jpg"],
         instructions: [
             "از میله بارفیکس با دست‌ها کمی بیشتر از عرض شانه آویزان شو.",

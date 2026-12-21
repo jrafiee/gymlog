@@ -6985,3 +6985,6 @@ body.dark-mode .dv-str-badge.dv-str-b-target { background: #052e16; color: #86ef
 .dv-str-ranges li.is-current { border-color: var(--gl-accent); box-shadow: 0 0 0 1px var(--gl-accent); }
 .dv-str-now { margin: 10px 0 0; font-size: 12.5px; line-height: 1.9; color: var(--gl-muted); }
 .dv-str-gap { margin: 2px 0 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: var(--gl-text); }
+
+/* حرکات بدون وزنه: فیلد تکرار/ثانیه تمام عرض ردیف را می‌گیرد */
+html body .set-row[data-noweight="1"] > .reps-field { grid-column: 2 / 4; }

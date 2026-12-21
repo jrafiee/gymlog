@@ -770,7 +770,7 @@ function showExerciseHistory(exerciseId) {
                             <span>هفته ${toFa(record.week)} | جلسه ${toFa(record.session)}</span>
                         </div>
                         <div class="exercise-history-sets">
-                            ${formatHistorySets(record.sets)}
+                            ${formatHistorySets(record.sets, isNoWeightExercise(exerciseId))}
                         </div>
                         ${record.note ? `<div class="exercise-history-note">${ico("note", 14)}${esc(record.note)}</div>` : ""}
                     </div>
@@ -799,11 +799,11 @@ function showExerciseHistory(exerciseId) {
     glDialogAttach(overlay, { dialog: overlay.querySelector(".exercise-guide-modal"), labelledby: "exHistTitle", onClose: closeOverlay });
 }
 
-function formatHistorySets(sets) {
+function formatHistorySets(sets, noWeight) {
     const filled = (sets || []).filter(isSetFilled);
     if (filled.length === 0) return "—";
     return filled.map(set =>
-        `<span class="history-set">${esc(toFa(set.weight || "—"))}kg × ${esc(toFa(set.reps || "—"))}</span>`
+        `<span class="history-set">${noWeight ? "" : esc(toFa(set.weight || "—")) + "kg × "}${esc(toFa(set.reps || "—"))}</span>`
     ).join("");
 }
 
@@ -1052,7 +1052,9 @@ function checkSetWarning(row, final) {
 
 function createSetRows(exercise, previousExercise, currentExercise, refSets) {
     let html = "";
-    const isBw = !!((window.DashAnalytics && window.DashAnalytics.BODYWEIGHT_IDS.has(exercise.id)) ||
+    const noWeight = isNoWeightExercise(exercise.id);
+    const repsLabel = /ثانیه/.test(exercise.target || "") ? "ثانیه" : "تکرار";
+    const isBw = noWeight || !!((window.DashAnalytics && window.DashAnalytics.BODYWEIGHT_IDS.has(exercise.id)) ||
         (getEffectiveCatalog()[exercise.id] && getEffectiveCatalog()[exercise.id].bodyweight));
     const refList = (refSets || []).filter(s => s && (s.weight !== "" || s.reps !== ""));
     for (let i = 0; i < exercise.sets; i++) {
@@ -1061,23 +1063,25 @@ function createSetRows(exercise, previousExercise, currentExercise, refSets) {
             ? refSets[i]
             : (refList.length ? refList[refList.length - 1] : null);
         const currentSet = currentExercise?.sets?.[i];
-        const currentWeight = currentSet?.weight || "";
+        const currentWeight = noWeight ? "" : currentSet?.weight || "";
         const currentReps = currentSet?.reps || "";
 
         html += `
-            <div class="set-row" data-set="${i}" data-bw="${isBw ? 1 : 0}" data-ref-w="${refSet ? esc(refSet.weight) : ""}" data-ref-r="${refSet ? esc(refSet.reps) : ""}">
+            <div class="set-row" data-set="${i}" data-bw="${isBw ? 1 : 0}" data-noweight="${noWeight ? 1 : 0}" data-ref-w="${refSet && !noWeight ? esc(refSet.weight) : ""}" data-ref-r="${refSet ? esc(refSet.reps) : ""}">
                 <div class="set-label">ست ${toFa(i + 1)}</div>
-                <div>
+                <div ${noWeight ? "hidden" : ""}>
                     <input type="number" class="weight-input" aria-label="${esc(exercise.name)}، ست ${toFa(i + 1)}، وزنه (کیلوگرم)" placeholder="وزنه (kg)" min="0" max="${SET_INPUT_LIMITS.weightMax}" step="0.5" inputmode="decimal" value="${esc(currentWeight)}">
                     <small class="field-error" role="alert"></small>
                 </div>
-                <div>
-                    <input type="number" class="reps-input" aria-label="${esc(exercise.name)}، ست ${toFa(i + 1)}، تعداد تکرار" placeholder="تکرار" min="0" max="${SET_INPUT_LIMITS.repsMax}" step="1" inputmode="numeric" value="${esc(currentReps)}">
+                <div class="reps-field">
+                    <input type="number" class="reps-input" aria-label="${esc(exercise.name)}، ست ${toFa(i + 1)}، تعداد ${repsLabel}" placeholder="${repsLabel}" min="0" max="${SET_INPUT_LIMITS.repsMax}" step="1" inputmode="numeric" value="${esc(currentReps)}">
                     <small class="field-error" role="alert"></small>
                 </div>
                 <div class="set-difference">
-                    ${previousSet && (previousSet.weight || previousSet.reps)
-                        ? `جلسه قبل: ${esc(toFa(previousSet.weight || "—"))}kg × ${esc(toFa(previousSet.reps || "—"))}`
+                    ${previousSet && (noWeight ? previousSet.reps : previousSet.weight || previousSet.reps)
+                        ? `جلسه قبل: ${noWeight
+                            ? esc(toFa(previousSet.reps)) + " " + repsLabel
+                            : esc(toFa(previousSet.weight || "—")) + "kg × " + esc(toFa(previousSet.reps || "—"))}`
                         : ""}
                 </div>
                 <div class="set-warning" role="alert"></div>

@@ -119,6 +119,7 @@
                 if (ex.nameEn) lines.push(`        nameEn: ${q(ex.nameEn)}`);
                 lines.push(`        category: ${q(cat)}`);
                 if (ex.bodyweight) lines.push(`        bodyweight: true`);
+                if (isNoWeightExercise(id)) lines.push(`        noWeight: true`);
                 lines.push(`        images: [${paths.map(q).join(", ")}]`);
                 const ins = (ex.instructions || []).map(t => `            ${q(t)}`).join(",\n");
                 lines.push(ins ? `        instructions: [\n${ins}\n        ]` : `        instructions: []`);
@@ -194,7 +195,7 @@ ${blocks.join(",\n\n\n")}
         const isEdit = !!editId && !!catalog[editId];
         const src = isEdit ? catalog[editId] : {};
         const bwSet = (window.DashAnalytics && window.DashAnalytics.BODYWEIGHT_IDS) || new Set();
-        const forcedBw = isEdit && bwSet.has(editId);
+        const forcedBw = isEdit && (bwSet.has(editId) || isNoWeightExercise(editId));
         const isBuiltIn = isEdit && typeof exerciseCatalog !== "undefined" && !!exerciseCatalog[editId];
         const hasOverride = isEdit && !!loadCatalogOverrides()[editId];
 

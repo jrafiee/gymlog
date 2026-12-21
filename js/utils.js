@@ -120,6 +120,16 @@ function videoMime(path) {
     return m[1].toLowerCase() === "webm" ? "video/webm" : "video/quicktime";
 }
 
+/* ---------- حرکات بدون وزنه ----------
+   حرکتی که در کاتالوگ noWeight: true دارد فقط تکرار (یا ثانیه) می‌گیرد.
+   کاتالوگ پایه هم بررسی می‌شود تا ویرایش کاربر این ویژگی را از بین نبرد. */
+function isNoWeightExercise(id) {
+    const base = typeof exerciseCatalog !== "undefined" ? exerciseCatalog[id] : null;
+    if (base && base.noWeight) return true;
+    const item = typeof getEffectiveCatalog === "function" ? getEffectiveCatalog()[id] : null;
+    return !!(item && item.noWeight);
+}
+
 /* ---------- دسته‌بندی حرکات ----------
    لیست دسته‌ها (MUSCLE_GROUP_ORDER و CATEGORY_GROUP_ORDER) و دسته‌ی هر حرکت
    هر دو در exercise-catalog.js تعریف می‌شوند، که پیش از بقیه‌ی اسکریپت‌ها بارگذاری می‌شود. */

@@ -112,7 +112,7 @@
     }
 
     function isTrackable(exerciseId, target, catalog) {
-        if (BODYWEIGHT_IDS.has(exerciseId)) return false;
+        if (BODYWEIGHT_IDS.has(exerciseId) || isNoWeightExercise(exerciseId)) return false;
         if (catalog && catalog[exerciseId] && catalog[exerciseId].bodyweight) return false;
         if (target && target.timed) return false;
         return true;
@@ -128,13 +128,14 @@
     function buildEntry(workout, ex, bodyMode) {
         const valid = [];
         let logged = 0;
+        const noWeight = isNoWeightExercise(ex.id);
 
         (ex.sets || []).forEach(s => {
-            const hasW = s.weight !== "" && s.weight != null;
+            const hasW = !noWeight && s.weight !== "" && s.weight != null;
             const hasR = s.reps !== "" && s.reps != null;
             if (!hasW && !hasR) return;
             logged += 1;
-            const w = num(s.weight);
+            const w = noWeight ? null : num(s.weight);
             const r = num(s.reps);
             if (bodyMode) {
                 if (r !== null && r > 0) valid.push({ weight: w !== null && w > 0 ? w : 0, reps: r });
@@ -387,7 +388,7 @@
        حرکات وزن‌بدنی/زمانی (شنا، پلانک، ...): بیشترین عدد ثبت‌شده در فیلد «تکرار» هر جلسه
        (برای پلانک همان مقدار ثانیه‌ای است که کاربر در فیلد تکرار می‌نویسد)
     ========================= */
-    const TIMED_IDS = new Set(["plank", "side_plank"]);
+    const TIMED_IDS = new Set(["plank", "side_plank", "assisted_dead_hang"]);
 
     function unitFor(id, target) {
         if (target && target.timed) return /دقیقه|min/i.test(target.raw || "") ? "دقیقه" : "ثانیه";

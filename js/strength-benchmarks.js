@@ -67,7 +67,7 @@
     };
 
     /* حرکات وزن‌بدنی/زمانی که در «پیشرفت شخصی» با بیشترین تکرار (یا ثانیه) سنجیده می‌شوند */
-    const TIMED_IDS = new Set(["plank", "side_plank"]);
+    const TIMED_IDS = new Set(["plank", "side_plank", "assisted_dead_hang"]);
 
     function getBenchmark(id) {
         return Object.prototype.hasOwnProperty.call(BENCHMARKS, id) ? BENCHMARKS[id] : null;
@@ -262,7 +262,7 @@
     function isBodyMode(id, catalog) {
         const da = global.DashAnalytics;
         if (da && da.BODYWEIGHT_IDS && da.BODYWEIGHT_IDS.has(id)) return true;
-        if (TIMED_IDS.has(id)) return true;
+        if (TIMED_IDS.has(id) || isNoWeightExercise(id)) return true;
         const cat = catalog && catalog[id];
         return !!(cat && cat.bodyweight);
     }

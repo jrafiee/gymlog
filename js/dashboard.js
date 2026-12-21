@@ -342,7 +342,7 @@ function showWorkoutDetailModal(workout) {
         const setsHtml = (ex.sets || []).map((s, sIdx) => isSetFilled(s) ? `
             <div class="dv-detail-set">
                 <span>ست ${toFa(sIdx + 1)}</span>
-                <strong>${esc(toFa(s.weight || "—"))} kg × ${esc(toFa(s.reps || "—"))}</strong>
+                <strong>${isNoWeightExercise(ex.id) ? "" : esc(toFa(s.weight || "—")) + " kg × "}${esc(toFa(s.reps || "—"))}</strong>
             </div>
         ` : "").join("");
 
